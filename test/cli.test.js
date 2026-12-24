@@ -52,6 +52,7 @@ describe("CLI (black-box)", () => {
         for (const option of [
           "--check",
           "--columnpadding",
+          "--separatorpadding",
           "--help",
           "--version",
           "--verbose",
@@ -160,9 +161,11 @@ describe("CLI (black-box)", () => {
 
     for (const [args, fixtureName] of [
       [["--columnpadding", "1"], "padding-1"],
+      [["--separatorpadding"], "separator-padding"],
+      [["-s"], "separator-padding"],
       [["-p", "3"], "padding-3"],
     ]) {
-      it(`${args.join(" ")} applies column padding`, () => {
+      it(`${args.join(" ")} applies the padding option`, () => {
         const fixtureDir = path.join(FIXTURES_DIR, fixtureName);
         const dir = tmpDir();
         const file = copyFixture(fixtureDir, "input.md", dir, "file.md");
