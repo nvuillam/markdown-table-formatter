@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: write
+  issues: write # Post the MegaLinter summary as a Pull Request comment
+  pull-requests: write
 
 env: # Comment env block if you do not want to apply fixes
   # Apply linter fixes configuration
@@ -40,7 +42,7 @@ jobs:
         id: ml
         # You can override Mega-Linter flavor used to have faster performances
         # More info at https://megalinter.io/latest/flavors/
-        uses: oxsecurity/megalinter/flavors/javascript@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10
+        uses: oxsecurity/megalinter/flavors/cupcake@331108469f4b174c6ad77f8231249b331bcdb056 # beta
         env:
           # All available variables are described in documentation
           # https://megalinter.io/latest/config-file/

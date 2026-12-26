@@ -6,7 +6,7 @@ const FIXTURES_DIR = path.join(__dirname, "..", "fixtures");
 
 /**
  * Lists golden fixtures: test/fixtures/<name>/{input.md, expected.md, options.json?}
- * options.json may contain "columnpadding" and "quirk" (why the old engine output is wrong).
+ * options.json may contain "columnpadding", "separatorpadding" and "quirk" (why the old engine output is wrong).
  */
 function listFixtures() {
   return fs

@@ -18,6 +18,8 @@ use std::borrow::Cow;
 pub struct Options {
     /// Number of spaces added on both sides of every cell value
     pub column_padding: usize,
+    /// Write separator rows with spaces around the dashes (`| --- |`), as prettier does
+    pub separator_padding: bool,
 }
 
 /// Formats all markdown tables found in `text`.
@@ -38,9 +40,7 @@ pub fn format_tables(text: &str, options: &Options) -> String {
         .collect();
     let mut from = 0;
     while let Some(range) = finder::find_next(&contents, &code, from) {
-        if let Some(formatted) =
-            table::format_table(&contents[range.start..=range.end], options.column_padding)
-        {
+        if let Some(formatted) = table::format_table(&contents[range.start..=range.end], options) {
             for (offset, line) in formatted.into_iter().enumerate() {
                 contents[range.start + offset] = Cow::Owned(line);
             }

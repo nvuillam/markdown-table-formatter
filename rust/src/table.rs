@@ -2,6 +2,10 @@
 
 use crate::text::{js_trim, leading_whitespace, split_line};
 use crate::width::display_width;
+use crate::Options;
+
+/// Minimum width of a column with padded separators: room for `---` or `:-:`
+const MIN_PADDED_SEPARATOR_WIDTH: usize = 3;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Alignment {
@@ -30,9 +34,14 @@ struct Table<'a> {
 
 /// Formats the lines of one table (header, separator, rows). Returns the new
 /// line contents, or `None` when the table has no column left to write.
-pub fn format_table<S: AsRef<str>>(lines: &[S], column_padding: usize) -> Option<Vec<String>> {
-    let table = build(lines)?;
-    Some(write(&table, column_padding))
+pub fn format_table<S: AsRef<str>>(lines: &[S], options: &Options) -> Option<Vec<String>> {
+    let mut table = build(lines)?;
+    if options.separator_padding {
+        for width in &mut table.longest {
+            *width = (*width).max(MIN_PADDED_SEPARATOR_WIDTH);
+        }
+    }
+    Some(write(&table, options))
 }
 
 fn build<S: AsRef<str>>(lines: &[S]) -> Option<Table<'_>> {
@@ -197,7 +206,7 @@ fn cell_padding(table: &Table, value: &str, col: usize) -> (usize, usize) {
     }
 }
 
-fn write(table: &Table, column_padding: usize) -> Vec<String> {
+fn write(table: &Table, options: &Options) -> Vec<String> {
     let column_count = table.alignments.len();
     // Padded values and their display widths, per row
     let rows: Vec<Vec<(String, usize)>> = table
@@ -224,10 +233,17 @@ fn write(table: &Table, column_padding: usize) -> Vec<String> {
     let separator: Vec<String> = widths
         .iter()
         .zip(&table.alignments)
-        .map(|(&width, &alignment)| separator_cell(width, alignment))
+        .enumerate()
+        .map(|(col, (&width, &alignment))| {
+            if options.separator_padding {
+                padded_separator_cell(table, col)
+            } else {
+                separator_cell(width, alignment)
+            }
+        })
         .collect();
 
-    let pad = " ".repeat(column_padding);
+    let pad = " ".repeat(options.column_padding);
     let write_row = |values: &mut dyn Iterator<Item = &str>| {
         let mut line = String::from(table.left_pad);
         if table.has_left_border {
@@ -260,6 +276,18 @@ fn write(table: &Table, column_padding: usize) -> Vec<String> {
     result
 }
 
+/// Separator as wide as the cell values, with the same space as them next to each border
+fn padded_separator_cell(table: &Table, col: usize) -> String {
+    let left = col > 0 || table.has_left_border;
+    let right = col < table.alignments.len() - 1 || table.has_right_border;
+    format!(
+        "{}{}{}",
+        " ".repeat(usize::from(left)),
+        separator_cell(table.longest[col], table.alignments[col]),
+        " ".repeat(usize::from(right))
+    )
+}
+
 fn separator_cell(width: usize, alignment: Alignment) -> String {
     if width < 2 {
         return "-".repeat(width);
@@ -275,18 +303,42 @@ fn separator_cell(width: usize, alignment: Alignment) -> String {
 #[cfg(test)]
 mod tests {
     use super::format_table;
+    use crate::Options;
 
     #[test]
     fn bordered_table() {
         let lines = ["| a | bb |", "|:-|-:|", "| 111 | 2 |"];
         assert_eq!(
-            format_table(&lines, 0).unwrap(),
+            format_table(&lines, &Options::default()).unwrap(),
             vec!["| a   | bb |", "|:----|---:|", "| 111 |  2 |"]
         );
     }
 
     #[test]
     fn empty_columns_are_left_untouched() {
-        assert_eq!(format_table(&[" | ", "-|-", " | "], 0), None);
+        assert_eq!(
+            format_table(&[" | ", "-|-", " | "], &Options::default()),
+            None
+        );
+    }
+
+    #[test]
+    fn padded_separators() {
+        let options = Options {
+            separator_padding: true,
+            ..Options::default()
+        };
+        assert_eq!(
+            format_table(&["|a|b|c|dddd|", "|-|:-|-:|:-:|", "|1|2|3|4|"], &options).unwrap(),
+            vec![
+                "| a   | b   |   c | dddd |",
+                "| --- | :-- | --: | :--: |",
+                "| 1   | 2   |   3 |  4   |"
+            ]
+        );
+        assert_eq!(
+            format_table(&["aaaa|b", "-|-:", "1|2"], &options).unwrap(),
+            vec!["aaaa |   b", "---- | --:", "1    |   2"]
+        );
     }
 }

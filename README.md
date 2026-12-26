@@ -59,13 +59,14 @@ markdown-table-formatter [OPTIONS] (file(s) or glob expression)
 
 ### Options
 
-| Parameter              | Description                              | Default value |
-|------------------------|------------------------------------------|---------------|
-| -c<br/>--check         | Check only, does not update files        | `false`       |
-| -p<br/>--columnpadding | Override column padding number of spaces | `0`           |
-| -z<br/>--verbose       | Verbose mode                             | `false`       |
-| -h<br/>--help          | Displays help                            | <!-- -->      |
-| -v<br/>--version       | Displays version                         | <!-- -->      |
+| Parameter                 | Description                                                                                           | Default value |
+|---------------------------|-------------------------------------------------------------------------------------------------------|---------------|
+| -c<br/>--check            | Check only, does not update files                                                                     | `false`       |
+| -p<br/>--columnpadding    | Override column padding number of spaces                                                              | `0`           |
+| -s<br/>--separatorpadding | Write separator rows with spaces around the dashes, like prettier: `\| --- \|` instead of `\|-----\|` | `false`       |
+| -z<br/>--verbose          | Verbose mode                                                                                          | `false`       |
+| -h<br/>--help             | Displays help                                                                                         | <!-- -->      |
+| -v<br/>--version          | Displays version                                                                                      | <!-- -->      |
 
 ## Examples
 
@@ -91,6 +92,25 @@ Format markdown tables in a multiple file
 
 ```shell
 markdown-table-formatter myfile.md anotherFile.md andAnotherFile.md
+```
+
+Write separator rows with spaces around the dashes, like prettier (columns are at least 3 characters wide)
+
+```shell
+markdown-table-formatter --separatorpadding myfile.md
+```
+
+```markdown
+| Name  | Qty | Price |
+| :---- | :-: | ----: |
+| Apple |  2  |  1.50 |
+```
+
+From JavaScript, use the option `separatorpadding`:
+
+```javascript
+const { MarkdownTableFormatter } = require("markdown-table-formatter");
+const formatted = MarkdownTableFormatter.formatText(markdown, { separatorpadding: true });
 ```
 
 Check if markdown table formatting is necessary in a single file

@@ -7,7 +7,7 @@ use std::path::Path;
 fn options_of(dir: &Path) -> Options {
     let mut options = Options::default();
     if let Ok(json) = fs::read_to_string(dir.join("options.json")) {
-        // Minimal parsing: only "columnpadding" is needed
+        // Minimal parsing: only "columnpadding" and "separatorpadding" are needed
         if let Some(pos) = json.find("\"columnpadding\"") {
             let digits: String = json[pos + 15..]
                 .chars()
@@ -16,6 +16,7 @@ fn options_of(dir: &Path) -> Options {
                 .collect();
             options.column_padding = digits.parse().unwrap_or(0);
         }
+        options.separator_padding = json.contains("\"separatorpadding\": true");
     }
     options
 }
