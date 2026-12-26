@@ -9,7 +9,6 @@ DISABLE_LINTERS:
   - JAVASCRIPT_STANDARD
   - MARKDOWN_MARKDOWN_LINK_CHECK
   - REPOSITORY_GIT_DIFF
-  - RUST_CLIPPY # run by the test workflow (cargo clippy in rust/)
 DISABLE_ERRORS_LINTERS:
   - REPOSITORY_GITLEAKS
   - REPOSITORY_GRYPE
@@ -22,3 +21,11 @@ MARKDOWN_FILTER_REGEX_EXCLUDE: (docs/)
 # zizmor needs the GitHub API to audit actions referenced by uses: clauses
 ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES:
   - GITHUB_TOKEN
+# The crate is in rust/, not at the root of the repository
+RUST_CLIPPY_ARGUMENTS:
+  - "--manifest-path"
+  - "rust/Cargo.toml"
+  - "--all-targets"
+  - "--"
+  - "-D"
+  - "warnings"
