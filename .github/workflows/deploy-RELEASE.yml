@@ -44,7 +44,7 @@ jobs:
           package-manager-cache: false
       # Trusted publishing (OIDC) requires npm 11.5.1+
       - name: Use npm with trusted publishing support
-        run: npm install -g npm@^11.5.1
+        run: npm install -g npm@^11.5.1 # zizmor: ignore[adhoc-packages] npm itself cannot come from the lockfile
       # The WebAssembly engine is built from rust/ (npm prepack and pretest hooks)
       - name: Install Rust toolchain (from rust-toolchain.toml)
         run: rustup toolchain install
@@ -77,7 +77,7 @@ jobs:
           package-manager-cache: false
       # Trusted publishing (OIDC) requires npm 11.5.1+
       - name: Use npm with trusted publishing support
-        run: npm install -g npm@^11.5.1
+        run: npm install -g npm@^11.5.1 # zizmor: ignore[adhoc-packages] npm itself cannot come from the lockfile
       # The WebAssembly engine is built from rust/ (npm prepack and pretest hooks)
       - name: Install Rust toolchain (from rust-toolchain.toml)
         run: rustup toolchain install
