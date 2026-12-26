@@ -102,7 +102,7 @@ markdown-table-formatter --separatorpadding myfile.md
 
 ```markdown
 | Name  | Qty | Price |
-|:------|:---:|------:|
+| :---- | :-: | ----: |
 | Apple |  2  |  1.50 |
 ```
 
