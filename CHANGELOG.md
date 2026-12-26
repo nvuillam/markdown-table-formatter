@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.0] 2026-12-26
+
 - New option `--separatorpadding` (`-s`) to write separator rows with spaces around the dashes, like prettier (`| --- |`) ([#130](https://github.com/nvuillam/markdown-table-formatter/issues/130))
 
 ## [2.1.0] 2026-11-01
