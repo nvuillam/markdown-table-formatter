@@ -42,9 +42,9 @@ jobs:
           node-version: "26.x"
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
-      # Trusted publishing (OIDC) requires npm 11.5.1+
-      - name: Use npm with trusted publishing support
-        run: npm install -g npm@^11.5.1 # zizmor: ignore[adhoc-packages] npm itself cannot come from the lockfile
+      # Staged publishing requires npm 11.15.0+
+      - name: Use npm with staged publishing support
+        run: npm install -g npm@^11.15.0 # zizmor: ignore[adhoc-packages] npm itself cannot come from the lockfile
       # The WebAssembly engine is built from rust/ (npm prepack and pretest hooks)
       - name: Install Rust toolchain (from rust-toolchain.toml)
         run: rustup toolchain install
@@ -53,7 +53,8 @@ jobs:
       - name: Set beta version
         run: npm version prerelease --preid="$(date '+%Y%m%d%H%M')" --no-git-tag-version
       # Authenticated with OIDC, provenance is generated automatically
-      - run: npm publish --tag beta
+      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on npmjs.com
+      - run: npm stage publish --tag beta
 
   release:
     name: Deploy release on NPM
@@ -75,13 +76,14 @@ jobs:
           node-version: "26.x"
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
-      # Trusted publishing (OIDC) requires npm 11.5.1+
-      - name: Use npm with trusted publishing support
-        run: npm install -g npm@^11.5.1 # zizmor: ignore[adhoc-packages] npm itself cannot come from the lockfile
+      # Staged publishing requires npm 11.15.0+
+      - name: Use npm with staged publishing support
+        run: npm install -g npm@^11.15.0 # zizmor: ignore[adhoc-packages] npm itself cannot come from the lockfile
       # The WebAssembly engine is built from rust/ (npm prepack and pretest hooks)
       - name: Install Rust toolchain (from rust-toolchain.toml)
         run: rustup toolchain install
       - run: npm ci
       - run: npm run test:coverage
       # Authenticated with OIDC, provenance is generated automatically
-      - run: npm publish
+      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on npmjs.com
+      - run: npm stage publish
