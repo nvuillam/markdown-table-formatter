@@ -53,7 +53,7 @@ jobs:
       - name: Set beta version
         run: npm version prerelease --preid="$(date '+%Y%m%d%H%M')" --no-git-tag-version
       # Authenticated with OIDC, provenance is generated automatically
-      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on npmjs.com
+      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on the npm website
       - run: npm stage publish --tag beta
 
   release:
@@ -85,5 +85,5 @@ jobs:
       - run: npm ci
       - run: npm run test:coverage
       # Authenticated with OIDC, provenance is generated automatically
-      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on npmjs.com
+      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on the npm website
       - run: npm stage publish
